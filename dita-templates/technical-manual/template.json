@@ -1,0 +1,8 @@
+{
+  "name": "技术手册",
+  "description": "深青色章节标题、分步操作和醒目的风险提示。示例演示 HTML 外层结构与发布规则的配合。",
+  "mode": "extend",
+  "styles": ["style.css"],
+  "bodyClass": "manual-page",
+  "articleClass": "manual-topic"
+}

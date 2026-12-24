@@ -1,0 +1,22 @@
+# 元素名对应 XML 的本地名称。配置中的类名会追加到稿迹生成的元素上。
+keepContainers: true
+outputclass: true
+elements:
+  task: { className: "topic procedure" }
+  taskbody: { className: "body" }
+  conbody: { className: "body" }
+  refbody: { className: "body" }
+  title: { className: "manual-heading" }
+  section: { tag: section, className: "manual-section" }
+  steps: { className: "procedure-list" }
+  note: { className: "admonition" }
+  entry: { className: "cell" }
+labels:
+  prereq: 准备工作
+  result: 操作结果
+  postreq: 后续步骤
+notes:
+  warning: 安全警告
+  tip: 操作提示
+figurePrefix: "图 {n}　"
+tablePrefix: "表 {n}　"

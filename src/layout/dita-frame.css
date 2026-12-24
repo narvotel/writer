@@ -1,0 +1,13 @@
+@import './layout.css' layer(builtin);
+@layer builtin {
+  *{box-sizing:border-box}
+  :root{
+    font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;
+    --gutter:clamp(19px,4vw,64px);--ink:#162138;--line:#e3e8f0;--blue-deep:#244cc5
+  }
+  body,h1,h2,h3,h4,h5,h6,p{margin:0}
+  body{container-type:inline-size}
+  button{font:inherit;cursor:pointer}
+  body>.publication{max-width:940px;margin:auto;padding:28px var(--gutter) 54px}
+  .dita-split{padding-block:20px}
+}

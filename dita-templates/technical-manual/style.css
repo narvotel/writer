@@ -1,0 +1,26 @@
+/* 本文件按原路径加载，可以引用模板目录中的字体、图片和其他 CSS。 */
+:root { --accent: #00695f; --deep: #103d41; --soft: #eaf6f4; }
+.manual-page { margin: 0; font-family: "Microsoft YaHei", sans-serif; }
+.manual-content { max-width: 56rem; margin: auto; padding: clamp(18px, 5vw, 56px); }
+.manual-topic { font-size: 16px; color: #253b40; line-height: 1.85; }
+.manual-topic .manual-heading { color: var(--deep); font-weight: 700; }
+.manual-topic h1 {
+  padding-bottom: .55em;
+  border-bottom: 3px solid var(--accent);
+  font-size: 1.85em;
+}
+.manual-topic h2 { margin-top: 1.6em; padding-left: .6em; border-left: 4px solid var(--accent); }
+.manual-topic .shortdesc { color: #436166; font-size: 1.08em; }
+.manual-topic .role-label, .manual-topic .dita-link { color: var(--accent); }
+.procedure-list > .step { padding-left: .4em; margin-bottom: 1em; }
+.procedure-list > .step::marker { color: var(--accent); font-weight: 700; }
+.manual-topic .admonition { border-left: 4px solid var(--accent); background: var(--soft); border-radius: 0; }
+.manual-topic .admonition > strong { color: var(--accent); }
+.manual-topic .admonition.warning { background: #fff3e7; border-color: #b44c13; }
+.manual-topic .admonition.warning > strong { color: #963b0a; }
+.manual-topic th { background: var(--deep); color: white; }
+.manual-topic td, .manual-topic th { border-color: #c3d6d5; }
+.manual-topic tbody tr:nth-child(even) { background: #f4f9f8; }
+.manual-topic pre { background: #18373c; color: #effcfc; }
+.dita-split .manual-content { padding: 0; }
+.dita-split .manual-topic { font-size: 14px; }
