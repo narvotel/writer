@@ -1,6 +1,7 @@
 import React,{useEffect,useState,useRef,useMemo} from 'react'
 import {Archive,ArrowDownAZ,ArrowUpAZ,ChevronRight,ChevronsLeft,ChevronsDownUp,ChevronsUpDown,Clock3,Copy,Download,Ellipsis,FileCode2,FileText,FilePlus2,Folder,FolderOpen,FolderInput,FolderPlus,BookOpen,Map as MapIcon,PanelLeft,PenLine,Plus,Search,Settings2,Upload,LocateFixed,Undo2} from 'lucide-react'
 import {IconButton} from './ui'
+import {ListChecks} from 'lucide-react'
 import {Form,Write,Import,Export} from './Dialogs'
 import {exportFolder} from './files'
 import './library.css'
@@ -218,6 +219,7 @@ export function Library({tree,active,open,select,toggle,config,run,hasSamples}){
     {menu&&<ItemMenu menu={menu} close={()=>setMenu(null)} run={(action,n)=>{if(n.children)expand(n);run(action,n)}}/>}
     <div className="lib-bottom">
       {hasSamples&&<button className="hide-demo" onClick={()=>open('samples')}>收起示例文档<ChevronsLeft/></button>}
+      <button onClick={()=>open('audit')}><ListChecks/>全局异常检查</button>
       <button onClick={()=>open('archives')}><Archive/>归档箱</button>
       <button onClick={()=>open('settings')}><Settings2/>模型设置<span className="spacer"/><small className="ellipsis">{config.ready?config.model:'未配置'}</small></button>
     </div>

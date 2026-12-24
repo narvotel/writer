@@ -5,6 +5,7 @@ import {nextVersion} from './versions'
 import {Library,LibraryAction,fileTree} from './Library'
 import {libraryDocuments} from './book'
 import {Skills} from './Skills'
+import {Audits} from './Audits'
 import {Archive,ArrowRight,CheckCheck,ChevronDown,ChevronRight,ChevronsLeft,Download,Ellipsis,FileText,Files,Folder,History,LoaderCircle,PanelLeft,PanelRightClose,PenLine,Plus,RotateCcw,Search,Settings2,ShieldCheck,Sparkles,Upload,Square,FolderOpen,FilePlus2,FileUp} from 'lucide-react'
 import {IconButton,Stats,Issues,time,Modal} from './ui'
 import {count,defaultRule} from './compare'
@@ -192,6 +193,17 @@ function App() {
       })
       return reviewed
   }
+  async function repair(jobs,ctrl,reportProgress){
+    const reviewed=await executeEdits(jobs.map(({doc:d,request})=>{
+      const key=d.project||d.id
+      const {skillsEnabled=true,checkEnabled=true}=skillFlags[key]||{}
+      const chosen=checksByScope[key]||{checkSkills:[{name:'document-check'}],rule:config.rule===defaultRule?'':config.rule}
+      return {doc:d,request,options:{skillsEnabled,checkEnabled,skills:skillsEnabled?(skillsByScope[key]||[]):[],
+        checkSkills:checkEnabled?chosen.checkSkills:[],rule:checkEnabled?chosen.rule:''}}
+    }),ctrl,reportProgress)
+    if(latest&&reviewed.some(r=>r.item&&r.doc.id===doc?.id)){setNum(0);setBase(0)}
+    return reviewed
+  }
   async function revise(){
     if(progress||!prompt.trim()||!selected.length)return
     if(!config.ready) {open('settings');return}
@@ -311,6 +323,8 @@ function App() {
       setChecksByScope(updated)
       close()
     }}/>}
+    {modal==='audit'&&<Audits {...{api,tree,config,saveConfig,close,repair,granularity,setGranularity}} docs={data}
+      restore={(d,n)=>{select(d,n);open('restore')}}/>}
     {modal==='settings'&&<D.Settings close={close} config={config} save={next=>{
       saveConfig(next);close();dismiss();notify('设置已保存')
     }}/>}

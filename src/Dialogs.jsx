@@ -47,6 +47,7 @@ export function Settings({close,config,save}) {
   }
   return <Form title="模型设置" submit="保存设置" action={apply} close={close}>
       <p>支持兼容 OpenAI Chat Completions 的服务。修改时发送标题、可编辑内容、修改要求和启用的修改技能。勾选异常检查后，另发一次请求，包含原文、修改后的正文、修改要求、检查技能和补充要求。请使用可信的服务。</p>
+      <p>全局检查会逐篇发送所选文档的标题、版本、正文和检查规则。启用跨文档核对时会再合并发送一次，复查会附带上次的问题。</p>
       <label>接口地址（Base URL）<input type="url" maxLength={2048} placeholder="https://api.openai.com/v1" {...field('url')}
         onChange={e=>set({...form,url:e.target.value,key:''})}/></label>
       <label>模型名称<input placeholder="输入服务商提供的模型 ID" maxLength={200} {...field('model')}/></label>
