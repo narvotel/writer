@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA 2.0 Concept//EN" "concept.dtd">
+<concept id="versions" xml:lang="zh-CN">
+  <title>版本与快照</title>
+  <shortdesc>每轮 AI 修改和每次确认人工修改都会生成一个小版本。发布时生成正式的大版本。</shortdesc>
+  <conbody>
+    <section>
+      <title>查看旧版本</title>
+      <p>首个正式版为 V1.0。再修改两轮后，选择时间线中的 V1.1 可以查看第一轮修改，最新版仍是 V1.2。</p>
+    </section>
+    <section>
+      <title>恢复旧版本</title>
+      <p>恢复 V1.1 的内容会生成 V1.3。你仍可以查看 V1.2，并将它与 V1.3 对比。再次发布后，正式版变为 V2.0。</p>
+      <note>DITA 项目按整篇文档记录版本。恢复时会一并恢复当时的主题和地图。</note>
+    </section>
+    <section>
+      <title>保存项目副本</title>
+      <p>如需交付包含图片和地图的完整目录，请参阅<xref href="export.dita#export">导出格式速查</xref>。</p>
+    </section>
+  </conbody>
+</concept>

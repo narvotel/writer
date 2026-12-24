@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA 2.0 Task//EN" "task.dtd">
+<task id="import-project" xml:lang="zh-CN">
+  <title>导入 DITA 项目</title>
+  <shortdesc>一起导入地图、主题和图片，让相对路径在文档库中继续生效。</shortdesc>
+  <taskbody>
+    <prereq>
+      <p>将项目文件放在同一根目录下，保留原有文件夹层级。也可以将整个目录打包为 ZIP。</p>
+    </prereq>
+    <steps>
+      <step>
+        <cmd>点击文档库上方的“导入”。</cmd>
+      </step>
+      <step>
+        <cmd>选择项目根目录或一个 ZIP 文件。</cmd>
+        <info>本示例的根目录包含 guide.ditamap、maps、topics 和 images。</info>
+      </step>
+      <step>
+        <cmd>核对项目名称和文件清单，然后点击“导入项目”。</cmd>
+        <stepresult>文档库中出现以项目名称分组的地图与主题。</stepresult>
+      </step>
+      <step>
+        <cmd>从主地图打开“认识工作区”，确认页面能显示稿迹图标。</cmd>
+        <info>如果出现缺失引用提示，请检查图片是否位于项目目录内，以及引用路径的大小写是否正确。</info>
+      </step>
+    </steps>
+    <result>
+      <p>导入完成后，可以按整篇文档修改。下一步请参阅<xref href="review.dita#review">核对改动并发布</xref>。</p>
+    </result>
+  </taskbody>
+</task>

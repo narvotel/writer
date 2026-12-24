@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE reference PUBLIC "-//OASIS//DTD DITA 2.0 Reference//EN" "reference.dtd">
+<reference id="export" xml:lang="zh-CN">
+  <title>导出格式速查</title>
+  <shortdesc>根据接收人需要的内容选择导出格式。</shortdesc>
+  <refbody>
+    <section>
+      <title>导出内容</title>
+      <simpletable>
+        <sthead>
+          <stentry>格式</stentry>
+          <stentry>包含内容</stentry>
+          <stentry>适用场景</stentry>
+        </sthead>
+        <strow>
+          <stentry>DITA XML</stentry>
+          <stentry>当前文件所选版本的完整源码</stentry>
+          <stentry>替换单篇主题或地图</stentry>
+        </strow>
+        <strow>
+          <stentry>ZIP</stentry>
+          <stentry>项目中的地图、主题、图片及其他资源</stentry>
+          <stentry>整包交付或本地备份</stentry>
+        </strow>
+        <strow>
+          <stentry>TXT</stentry>
+          <stentry>提取的文字内容</stentry>
+          <stentry>交给审阅人核对措辞</stentry>
+        </strow>
+        <strow>
+          <stentry>JSON</stentry>
+          <stentry>当前文档所有版本与修订记录</stentry>
+          <stentry>追溯修改要求和异常说明</stentry>
+        </strow>
+      </simpletable>
+      <note>导出项目时，地图和主题均采用选中版本的内容，原有目录和图片保留在压缩包内。</note>
+      <p>相关概念见<xref href="versions.dita#versions">版本与快照</xref>。</p>
+    </section>
+  </refbody>
+</reference>

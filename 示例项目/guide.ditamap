@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 2.0 Map//EN" "map.dtd">
+<map xml:lang="zh-CN" id="guide">
+  <title>稿迹使用指南</title>
+  <topicref href="topics/overview.dita">
+    <topicmeta><navtitle>认识工作区</navtitle></topicmeta>
+  </topicref>
+  <topicref href="topics/versions.dita">
+    <topicmeta><navtitle>版本与快照</navtitle></topicmeta>
+  </topicref>
+  <mapref href="maps/edit.ditamap">
+    <topicmeta><navtitle>修改文档</navtitle></topicmeta>
+  </mapref>
+  <topicref href="topics/export.dita">
+    <topicmeta><navtitle>导出格式速查</navtitle></topicmeta>
+  </topicref>
+</map>

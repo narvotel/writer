@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 2.0 Map//EN" "map.dtd">
+<map id="edit" xml:lang="zh-CN">
+  <title>修改文档</title>
+  <topicref href="../topics/import.dita">
+    <topicmeta><navtitle>导入 DITA 项目</navtitle></topicmeta>
+  </topicref>
+  <topicref href="../topics/review.dita">
+    <topicmeta><navtitle>核对改动并发布</navtitle></topicmeta>
+  </topicref>
+</map>
