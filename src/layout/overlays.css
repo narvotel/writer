@@ -1,0 +1,70 @@
+/* The same edit IDs and palette are used by source, publication and template frames. */
+[data-edit][data-kind=add]{background-color:#cef4df!important;color:#105c3d!important;text-decoration:none}
+[data-edit][data-kind=remove]{background-color:#ffdee3!important;color:#a33547!important;text-decoration:line-through}
+[data-edit][data-kind=modify]{background-color:#dceaff!important;color:#18469d!important;text-decoration:none}
+[data-edit][data-kind=modify][data-side=old]{background-color:#e6efff!important;color:#375d96!important;text-decoration:line-through}
+[data-edit][data-kind=modify][data-side=new]{background-color:#cee2ff!important;color:#143f94!important}
+ins[data-edit][data-kind=modify]::before{content:"→";display:inline-block;color:#436ab7;margin:0 .25em;font-weight:500;user-select:none}
+:is(.split,.pub-columns,.dita-split) [data-edit][data-kind=modify]{text-decoration:none!important}
+:is(.split,.pub-columns,.dita-split) ins[data-edit][data-kind=modify]::before{content:none}
+[data-edit][data-kind] :is(td,th){background:transparent}
+[data-edit].current-edit{outline:2px solid #527ae0!important;outline-offset:2px;scroll-margin:36px}
+:is(img,hr,br)[data-edit][data-kind]{outline:3px solid #41b284}
+:is(img,hr,br)[data-edit][data-kind=remove]{outline-color:#cc536c}
+:is(img,hr,br)[data-edit][data-kind=modify]{outline-color:#527ae0}
+:is(ins,del)[data-edit]{box-decoration-break:clone;-webkit-box-decoration-break:clone;padding-inline:1px;border-radius:3px}
+.dita-split{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start}
+.dita-split>div{min-width:0;overflow-wrap:anywhere;padding:0 14px}
+.dita-split>div+div{border-left:1px solid #dce2ec}
+.dita-split .publication{min-width:0}
+.publication .book-editable{cursor:text;white-space:pre-wrap;box-decoration-break:clone;border-radius:3px}
+.publication .book-editable:hover{background:#edf4ff}
+.publication .book-editable:focus{background:#eaf1ff;outline:1px solid #648aff;outline-offset:2px}
+.publication .book-editable:empty::before{content:"请补充文字";color:#bb3241}
+.publication [data-chapter]{scroll-margin-top:22px}
+
+/* Logical-line highlighting keeps the original typography and inline styles.
+   Paired padding rows only exist in side-by-side comparisons. */
+.diff-text-line{display:block;min-height:1lh}
+button.diff-fold{display:block;width:100%;font:12px/1.6 system-ui,sans-serif;letter-spacing:0;
+  border:0;border-block:1px solid #dce5f1;border-radius:0;background:#f1f5fb;color:#466288;
+  cursor:pointer;min-height:30px;margin-block:5px;padding:4px 10px;white-space:normal;text-align:center}
+button.diff-fold:hover{background:#e3edff;color:#244cc5}
+.diff-text-line:empty::after{content:"\00a0"}
+[data-line-pair]{box-sizing:border-box;min-height:var(--pair-height,1lh)}
+tr[data-line-pair]{height:var(--pair-height,auto)}
+[data-line-gap]{background:repeating-linear-gradient(135deg,#f6f8fb,#f6f8fb 4px,#edf1f6 4px,#edf1f6 6px)!important;pointer-events:none;user-select:none;counter-increment:none!important}
+[data-line-gap]::before,[data-line-gap]::after{content:none!important}
+span[data-line-gap]{display:block}
+li[data-line-gap]{list-style:none;counter-increment:list-item 0!important}
+[data-line-edit][data-kind=modify]{--line-accent:#406ecb;--line-fill:#e5efff}
+[data-line-edit][data-kind=modify][data-side=old]{--line-fill:#edf3ff}
+[data-line-edit][data-kind=add]{--line-accent:#198557;--line-fill:#def6e9}
+[data-line-edit][data-kind=remove]{--line-accent:#c7455d;--line-fill:#ffe7eb}
+[data-line-edit=layered][data-kind=modify][data-side=old]{--line-fill:#fff0ef;--fragment-fill:rgba(242,75,65,.30);--pin:#c74440}
+[data-line-edit=layered][data-kind=modify][data-side=new]{--line-fill:#eaf8e9;--fragment-fill:rgba(78,183,80,.34);--pin:#268246}
+[data-edit][data-kind][data-line-edit][data-side]{
+  background-color:var(--line-fill)!important;color:inherit!important;text-decoration:none!important;
+  box-shadow:inset 3px 0 var(--line-accent)
+}
+/* The darker fill has no padding or border, so it never changes wrapping. */
+[data-line-edit][data-kind=modify] span[data-line-fragment]{
+  background:var(--fragment-fill)!important;color:#182534!important;border-radius:2px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone
+}
+[data-line-edit] span[data-line-anchor]{position:relative;display:inline;padding:0;margin:0}
+[data-line-edit] span[data-line-anchor]::after{
+  content:"";position:absolute;inset-inline-start:-1px;top:.05em;height:1em;
+  border-left:2px solid var(--pin);pointer-events:none
+}
+.publication [data-line-edit]:not(tr,hr,img){position:relative;padding-inline-start:.65em}
+pre [data-line-edit].diff-text-line{width:max-content;min-width:100%;box-sizing:border-box}
+pre [data-edit][data-kind][data-line-edit][data-side],pre [data-line-edit] code{color:#23344e!important;background-color:var(--line-fill)!important}
+tr[data-line-edit]>:is(th,td){background-color:var(--line-fill)!important;color:#23344e!important}
+tr[data-line-edit]>:first-child{box-shadow:inset 3px 0 var(--line-accent)}
+.publication [data-line-edit]:not(tr,hr,img)::before{
+  content:"−";position:absolute;right:calc(100% + 3px);color:var(--line-accent);
+  font:600 12px/1.6 system-ui;top:.25em;user-select:none
+}
+.publication [data-line-edit][data-side=new]:not(tr,hr,img)::before{content:"+"}
+:is(.pub-columns,.dita-split) .publication [data-line-edit][data-kind=modify]::before{content:none}
