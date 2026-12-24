@@ -11,6 +11,7 @@ import { libraryStore } from './src/library.js'
 import { asBook,bookSegments,editBook } from './src/book.js'
 import { MAX_PROJECT } from './src/project.js'
 import { callModel } from './src/llm.js'
+import {auditStore} from './src/audits.js'
 import { listSkills, importSkill, skillSnapshot, previewSkill } from './src/skills.js'
 import { exportPackage } from './src/skillPackages.js'
 import { listTemplates, templateAsset, publishDita, importTemplate } from './src/ditaTemplates.js'
@@ -212,6 +213,22 @@ function modelJson(answer){
   catch{throw Error('模型未返回完整 JSON，请重试或更换模型。')}
 }
 
+function readForAudit(id,num){
+  requireThat(typeof id==='string'&&!projects.info(id),'请选择整篇文档。')
+  const book=projectBook(id)
+  const doc=book||db.prepare('SELECT d.*,l.folder FROM docs d LEFT JOIN locations l ON l.doc=d.id WHERE d.id=?').get(id)
+  requireThat(doc&&!doc.archived,'文档已归档或不存在，请重新选择。')
+  const folder=library.folder(doc.folder)
+  library.available(folder)
+  const parts=[]
+  for(let f=folder;f.id;f=library.folder(f.parent))parts.unshift(f.name)
+  const row=!book&&db.prepare('SELECT snapshot FROM versions WHERE doc=? AND (? IS NULL OR num=?) ORDER BY num DESC LIMIT 1').get(id,num??null,num??null)
+  const version=book?book.versions.at(num?num-1:-1):row&&JSON.parse(row.snapshot)
+  requireThat(version,'未找到检查版本。')
+  return {doc,version,folder:['我的文档',...parts].join(' / ')}
+}
+const audits=auditStore(db,{read:readForAudit,modelJson})
+
 async function checkRevision({url,key,model,rule,checkSkills},context,signal){
   const checks=checkSkills??['document-check']
   requireThat(Array.isArray(checks)&&checks.length,'请至少选择一个异常检查技能。')
@@ -284,6 +301,8 @@ const server = createServer(async(req,res)=>{
     if (req.method==='GET') {
       if (req.url==='/api/health') return send({app:'draftline', pid:process.pid})
       if (req.url==='/api/skills') return send(listSkills())
+      if (req.url==='/api/audits') return send(audits.list())
+      if (req.url.startsWith('/api/audits?')) return send(audits.report(new URL(req.url,origin).searchParams.get('id')))
       if (req.url.startsWith('/api/skills/export?')){
         const name=new URL(req.url,origin).searchParams.get('name')
         const zip=exportPackage(name)
@@ -368,6 +387,22 @@ const server = createServer(async(req,res)=>{
       return send({...workspace(),ids})
     }
     const body=JSON.parse(Buffer.concat(chunks).toString())
+    if(req.url==='/api/audits'){
+      const controller=new AbortController()
+      res.on('close',()=>controller.abort())
+      const progress=event=>{
+        if(!res.headersSent)res.writeHead(200,{'Content-Type':'application/x-ndjson; charset=utf-8','Cache-Control':'no-store'})
+        res.write(JSON.stringify(event)+'\n')
+      }
+      try{
+        const id=await audits.run(body,controller.signal,progress)
+        if(!res.destroyed){progress({id,done:true});res.end()}
+      }catch(e){
+        if(!res.headersSent)throw e
+        if(!res.destroyed){progress({error:e.message});res.end()}
+      }
+      return
+    }
     if (req.url==='/api/dita-publish') return send(await publishDita(body,Number(port)))
     if (req.url==='/api/dita-templates') return send(importTemplate(body))
     if (req.url==='/api/stop') {
