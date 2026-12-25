@@ -5,7 +5,7 @@ data/
 !.env.example
 *.log
 /dist/
-/稿迹.zip
+/枪手.zip
 
 # Imported skills and corporate publishing templates stay local by default.
 /skills/*

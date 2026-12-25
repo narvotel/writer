@@ -183,7 +183,7 @@ export function Library({tree,active,open,select,toggle,config,run,hasSamples}){
     if(pos>=0)nav.current.querySelectorAll('.tree-item')[pos]?.focus()
   }
   return <aside className="library">
-    <div className="brand"><img src="/logo.svg" alt=""/>稿迹<span className="spacer"/><IconButton label="收起文档库" onClick={toggle}><PanelLeft/></IconButton></div>
+    <div className="brand"><img src="/logo.svg" alt=""/>枪手<span className="spacer"/><IconButton label="收起文档库" onClick={toggle}><PanelLeft/></IconButton></div>
     <div className="lib-actions">
       <button className="primary" onClick={()=>open('new')}><Plus/>新建文档</button>
       <button className="outline" onClick={()=>open('import')}><Upload/>导入</button>

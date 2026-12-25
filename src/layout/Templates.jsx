@@ -88,7 +88,7 @@ function Settings({settings,project,close}){
     return <label>{title}
       <select value={id??'/'} onChange={e=>{set(e.target.value==='/'?null:e.target.value);setAllow(false)}}>
         {inherit&&<option value="/">跟随默认模板</option>}
-        <option value="">稿迹内置排版</option>
+        <option value="">枪手内置排版</option>
         {id&&!find(id)&&<option value={id} disabled>{id}（不可用）</option>}
         {items.map(t=><option value={t.id} key={t.id}>{t.name}{t.publisher?' · 本机发布':''}</option>)}
       </select>

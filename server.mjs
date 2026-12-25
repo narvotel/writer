@@ -109,7 +109,7 @@ if (!db.prepare('SELECT 1 FROM docs LIMIT 1').get()) transaction(()=>create(exam
 try {
   transaction(()=>{
     if(db.prepare("SELECT 1 FROM docs WHERE sample=1 AND format='ditamap' LIMIT 1").get()) return
-    projects.importZip(readFileSync('DITA示例项目.zip'),'DITA 示例 · 稿迹使用指南',
+    projects.importZip(readFileSync('DITA示例项目.zip'),'DITA 示例 · 枪手使用指南',
       items=>create(ditaExamples(items),true))
   })
 } catch(error) {

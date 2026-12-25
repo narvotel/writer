@@ -243,7 +243,7 @@ export function Publish({doc,close,save,granularity}){
     </>}
     <label>发布说明（选填）<textarea rows={3} maxLength={300} value={note} onChange={e=>setNote(e.target.value)}
       placeholder="概括本次发布的主要变化…"/></label>
-    <p>发布会在稿迹内保存{doc.book?'整篇 DITA 文档的':'当前文档的'}正式版本，保留所有小版本，不会对外发送。下一轮 AI 修改或确认人工修改时将生成 {nextVersion(release).label}。</p>
+    <p>发布会在枪手内保存{doc.book?'整篇 DITA 文档的':'当前文档的'}正式版本，保留所有小版本，不会对外发送。下一轮 AI 修改或确认人工修改时将生成 {nextVersion(release).label}。</p>
   </Form>
 }
 

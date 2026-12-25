@@ -21,7 +21,7 @@ async function api(path,body,signal,onChecking) {
     const upload=path==='project'
     response=await fetch('/api/'+path,body?{method:'POST',body:upload?body.bytes:JSON.stringify(body),
       headers:upload?{'Content-Type':'application/zip','X-Project-Name':encodeURIComponent(body.name),'X-Parent':body.parent||'','X-Book':body.replace||'','X-Base':String(body.base||0)}:{'Content-Type':'application/json'},signal}:{cache:'no-store'})
-  } catch {throw Error('无法连接稿迹，请检查本地服务是否正在运行。')}
+  } catch {throw Error('无法连接枪手，请检查本地服务是否正在运行。')}
   if(response.headers.get('X-Draftline-Stage')==='checking')onChecking?.()
   const value=await response.json()
   if (!response.ok||value.error) throw Error(value.error||'操作失败，请重试。')

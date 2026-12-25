@@ -40,7 +40,7 @@ const edit = (content, hours, summary, request, issues=[]) =>
 
 export function ditaExamples(items) {
   const titles=new Map([
-    ['guide','稿迹使用指南'],['edit','修改文档'],['overview','认识工作区'],
+    ['guide','枪手使用指南'],['edit','修改文档'],['overview','认识工作区'],
     ['versions','版本与快照'],['import','导入 DITA 项目'],['review','核对改动并发布'],['export','导出格式速查']
   ])
   return items.map(({title,format,content})=>{
@@ -50,7 +50,7 @@ export function ditaExamples(items) {
         .replace('对照原文核实异常列表中的问题。需要撤回修改时，可恢复上一版。','检查异常列表，确认相关信息准确。')
         .replace('确认文档可以交付后，点击发布，核对版本号并填写发布说明。','核对文档后发布正式版。')
       const first=second
-        .replace('每轮 AI 修改完成后，稿迹会自动生成一个小版本。关闭核对窗口后，仍可查看本轮修改。','提交修改要求后，稿迹会逐篇显示修改结果。')
+        .replace('每轮 AI 修改完成后，枪手会自动生成一个小版本。关闭核对窗口后，仍可查看本轮修改。','提交修改要求后，枪手会逐篇显示修改结果。')
         .replace('切换到分栏对比，使用上下箭头逐处查看改动。','使用分栏对比查看修改前后的差异。')
       doc.versions=[
         initial(first,48),

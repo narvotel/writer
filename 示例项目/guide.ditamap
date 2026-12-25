@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 2.0 Map//EN" "map.dtd">
 <map xml:lang="zh-CN" id="guide">
-  <title>稿迹使用指南</title>
+  <title>枪手使用指南</title>
   <topicref href="topics/overview.dita">
     <topicmeta><navtitle>认识工作区</navtitle></topicmeta>
   </topicref>

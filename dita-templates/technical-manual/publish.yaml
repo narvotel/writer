@@ -1,4 +1,4 @@
-# 元素名对应 XML 的本地名称。配置中的类名会追加到稿迹生成的元素上。
+# 元素名对应 XML 的本地名称。配置中的类名会追加到枪手生成的元素上。
 keepContainers: true
 outputclass: true
 elements:
