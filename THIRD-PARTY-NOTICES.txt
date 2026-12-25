@@ -1,3 +1,6 @@
+PDF.js (pdfjs-dist) — Mozilla Foundation
+Apache License 2.0. See dist/pdf/LICENSE and dist/pdf/cmaps/LICENSE.
+
 diff
 BSD 3-Clause License
 

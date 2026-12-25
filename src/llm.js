@@ -32,7 +32,7 @@ export async function chatCompletions({url,key,model,messages,signal}){
   return output?.message?.content
 }
 
-export async function callModel({url,key,model,prompt,system='',skills=[],checkSkills=[],signal},transport=chatCompletions,auditSkills){
+export async function callModel({url,key,model,prompt,system='',skills=[],checkSkills=[],signal},transport=chatCompletions,auditSkills,images=[]){
   text(model,'模型名称',200)
   text(prompt,'输入内容',32000000)
   if(typeof system!=='string'||system.length>100000)throw Error('系统提示词格式或长度无效。')
@@ -47,7 +47,10 @@ export async function callModel({url,key,model,prompt,system='',skills=[],checkS
     if(checks.length)system+='\n\n# 异常检查技能\n'+(auditSkills?'用以下标准检查所给版本。未提供修改前后对照，跳过仅适用于修订过程的要求。':'用以下标准核对原文、用户要求和修订后的文档。')+'仅报告问题，不得改写正文或改变返回格式。\n'+guides(checks)
   }
   if(system) messages.push({role:'system',content:system})
-  messages.push({role:'user',content:prompt})
+  // Image data comes only from prepareReferences, never from /api/llm options.
+  messages.push({role:'user',content:images.length?[
+    {type:'text',text:prompt},...images.map(url=>({type:'image_url',image_url:{url}}))
+  ]:prompt})
   const timeout=AbortSignal.timeout(240000)
   try {
     const content=await transport({url,key,model,messages,signal:signal?AbortSignal.any([signal,timeout]):timeout})
