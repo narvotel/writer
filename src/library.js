@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto'
 import {joinPath,relocate} from './relocate.js'
 import {isDita} from './dita.js'
 import {versionLabel} from './versions.js'
+import {LOCAL_ROOT,ONLINE_ROOT,libraryRoots,isLibraryRoot} from './libraryRoots.js'
 
 function check(ok,msg){if(!ok)throw Error(msg)}
 function valid(value){
@@ -9,6 +10,7 @@ function valid(value){
   check(name&&name.length<=200&&!/[\\/:*?"<>|\x00-\x1f]|[.]$/.test(name)&&name!=='__proto__','名称须为 1–200 个字符，不能含路径分隔符、特殊符号或以点结尾。')
   return name
 }
+// Only used to terminate ancestor walks. It is never a storage destination.
 const root={id:null,path:'',project:null}
 const baseName=path=>path.split('/').at(-1)
 const dirName=path=>path.split('/').slice(0,-1).join('/')
@@ -27,6 +29,8 @@ export function libraryStore(db,create,append){
     check(result,'找不到文件夹。')
     return result
   }
+  // Old clients omitted the destination when creating content from the toolbar.
+  const destination=id=>folder(id||LOCAL_ROOT)
   function folders(){
     const list=all('SELECT * FROM shelves')
     const byId=new Map(list.map(f=>[f.id,f]))
@@ -41,11 +45,13 @@ export function libraryStore(db,create,append){
     return list
   }
   function available(dest,exclude){
+    check(dest?.id,'请选择本地文件夹或在线文件夹下的位置。')
     let current=dest
     for(let i=0;current.id;i++){
-      check(i<100,'文件夹层级过深。')
+      check(i<=100,'文件夹层级过深。')
       check(current.id!==exclude,'不能移入自身或自己的子文件夹。')
       check(!current.archived,'该文件夹已归档，请先移回。')
+      if(!current.parent)check(isLibraryRoot(current.id),'文件夹不在文档库的根目录下。')
       current=folder(current.parent)
     }
   }
@@ -58,10 +64,12 @@ export function libraryStore(db,create,append){
     }
   }
   function insert(dest,name,project=dest.project,path=project?joinPath(dest.path,name):null,id=randomUUID()){
+    check(dest.id,'不能在两个根文件夹之外新建文件夹。')
     run('INSERT INTO shelves(id,parent,name,project,path) VALUES(?,?,?,?,?)',id,dest.id,name,project,path)
     return {id,parent:dest.id,name,project,path}
   }
   function locate(doc,dest){
+    check(dest.id,'请选择文档所在的文件夹。')
     run('INSERT OR REPLACE INTO locations(doc,folder) VALUES(?,?)',doc,dest.id)
   }
   function ensurePath(dest,path,existing=false){
@@ -78,7 +86,7 @@ export function libraryStore(db,create,append){
   }
   function linkProject(project,parent,directories=[]){
     const {name}=one('SELECT name FROM projects WHERE id=?',project)
-    const dest=folder(parent)
+    const dest=destination(parent)
     available(dest)
     check(!dest.project,'项目不能嵌套，请导入到普通文件夹。')
     let label=name,n=2
@@ -97,7 +105,17 @@ export function libraryStore(db,create,append){
     }
   }
   function migrate(){
+    // Reparent only the old top level, including archived items. Keep existing
+    // IDs, project-relative paths, document versions and nested folders intact.
+    for(const {id,name} of libraryRoots){
+      run('INSERT INTO shelves(id,name) VALUES(?,?) ON CONFLICT(id) DO NOTHING',id,name)
+    }
+    run('UPDATE shelves SET parent=? WHERE parent IS NULL AND id NOT IN (?,?)',LOCAL_ROOT,LOCAL_ROOT,ONLINE_ROOT)
     for(const item of all('SELECT id FROM projects WHERE id NOT IN (SELECT id FROM shelves)'))linkProject(item.id,null)
+    run(`INSERT INTO locations(doc,folder)
+         SELECT d.id,? FROM docs d LEFT JOIN locations l ON l.doc=d.id
+         WHERE l.folder IS NULL
+         ON CONFLICT(doc) DO UPDATE SET folder=excluded.folder`,LOCAL_ROOT)
     // Older libraries stored archive state on individual topics. Preserve a
     // previously archived project as one recoverable document on upgrade.
     db.exec('CREATE TABLE IF NOT EXISTS bookMigration(project TEXT PRIMARY KEY REFERENCES projects(id))')
@@ -133,7 +151,7 @@ export function libraryStore(db,create,append){
     return candidate
   }
   function add(items,parent,name){
-    const dest=folder(parent)
+    const dest=destination(parent)
     available(dest)
     const top=name?ensurePath(dest,valid(name)):dest
     const targets=[]
@@ -253,7 +271,7 @@ export function libraryStore(db,create,append){
       const project=id.split('/')[0],path=id.slice(project.length+1)
       check(['rename','copy','move'].includes(action)&&one('SELECT 1 FROM projectFiles WHERE project=? AND path=? AND doc IS NULL',project,path),'项目资源不存在或操作无效。')
       const source=one('SELECT * FROM shelves WHERE project=? AND path=?',project,dirName(path))
-      const target=action==='rename'?source:folder(parent)
+      const target=action==='rename'?source:destination(parent)
       available(source)
       available(target)
       check(target.project===project,'请在原项目内操作。')
@@ -267,15 +285,16 @@ export function libraryStore(db,create,append){
       }
       return {revised:shift(project,path,next,false)}
     }
-    const dir=type==='folder'||type==='project'
-    const item=dir?folder(id):one('SELECT d.*,l.folder AS parent,p.project,p.path FROM docs d LEFT JOIN locations l ON d.id=l.doc LEFT JOIN projectFiles p ON p.doc=d.id WHERE d.id=?',id||null)
     if(action==='mkdir'){
-      const dest=folder(parent)
+      const dest=destination(parent)
       available(dest)
       name=valid(name)
       free(dest,name)
       return {folder:insert(dest,name).id}
     }
+    check(!isLibraryRoot(id),'根文件夹为固定位置，无法重命名、移动、另存或归档。')
+    const dir=type==='folder'||type==='project'
+    const item=dir?folder(id):one('SELECT d.*,l.folder AS parent,p.project,p.path FROM docs d LEFT JOIN locations l ON d.id=l.doc LEFT JOIN projectFiles p ON p.doc=d.id WHERE d.id=?',id||null)
     check(item?.id,'文件或文件夹不存在。')
     if(action==='archive'||action==='restore'){
       if(action==='restore')available(folder(item.parent))
@@ -284,7 +303,7 @@ export function libraryStore(db,create,append){
     }
     check(!item.archived,'请先从归档箱移回。')
     check(['move','copy','rename'].includes(action),'不支持的操作。')
-    const dest=folder(action==='rename'?item.parent:parent)
+    const dest=destination(action==='rename'?item.parent:parent)
     available(folder(item.parent))
     available(dest,dir?id:null)
     const origin=dir&&item.id===item.project?null:item.project
@@ -323,5 +342,5 @@ export function libraryStore(db,create,append){
       else run('INSERT INTO projectFiles VALUES(?,?,NULL,?)',dest.project,checkFile(current,filename),entry.bytes)
     }
   }
-  return {folders,manage,migrate,linkProject,add,folder,appendFiles,available}
+  return {folders,manage,migrate,linkProject,add,folder,destination,appendFiles,available}
 }

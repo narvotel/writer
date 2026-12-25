@@ -13,7 +13,7 @@ const status=(entry,report)=>entry.error?'未完成':report.crossError?'部分�
   levels.find(s=>entry.issues.some(i=>i.severity===s))||(entry.review.some(r=>r.status!=='已解决')?'待确认':'通过')
 
 function exportReport(report){
-  const lines=['稿迹 · '+(report.parent?'复查':'检查')+'报告',time(report.created,true)+'    '+report.model+'    '+states[report.state],
+  const lines=['枪手 · '+(report.parent?'复查':'检查')+'报告',time(report.created,true)+'    '+report.model+'    '+states[report.state],
     '共 '+report.docs.length+' 篇    '+(report.cross?'含跨文档核对':'逐篇检查'),
     '检查技能    '+report.skills.map(s=>s.name+' @ '+s.revision.slice(0,8)).join('、'),
     '补充要求    '+(report.rule||'无')]
@@ -32,7 +32,7 @@ export function AuditHistory({items,show}){
     {!items.length&&<p>还没有检查记录。完成检查后可在这里查看每篇文档的报告。</p>}
     {items.map(r=><button key={r.id} onClick={()=>show(r.id)}>
       <History/><span><strong>{r.parent?'复查':'检查'} · {r.title}{r.count>1?' 等 '+r.count+' 篇':''}</strong>
-        <small>{time(r.created,true)}</small></span>
+        <small>{time(r.created,true)}{r.sharedBy?' · 由 '+r.sharedBy+' 共享':''}</small></span>
       <span className="spacer"/><small>{states[r.state]}</small><ChevronRight/>
     </button>)}
   </div>
@@ -101,6 +101,7 @@ export function AuditReport({report,tree,docs,chosen,setChosen,show,settings}){
       <button className="outline" onClick={()=>exportReport(report)}><Download/>导出报告</button>
     </div>
     {report.crossError&&<p className="error">跨文档核对未完成 · {report.crossError}</p>}
+    {report.shared&&<p>由 {report.sharedBy} 共享的单篇检查结果。重新检查时，请通过「新检查」选择本机技能。</p>}
     <div className="audit-grid audit-report">
       <div className="audit-files">
         <small>{time(report.created,true)} · {states[report.state]}</small>

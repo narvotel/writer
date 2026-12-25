@@ -8,6 +8,7 @@ import { examples, ditaExamples } from './src/examples.js'
 import { applyDitaEdits, checkStructure, isDita, parseDita } from './src/dita.js'
 import { projectStore } from './src/archive.js'
 import { libraryStore } from './src/library.js'
+import {onlineSync} from './src/onlineSync.js'
 import { asBook,bookSegments,editBook } from './src/book.js'
 import { MAX_PROJECT } from './src/project.js'
 import { callModel } from './src/llm.js'
@@ -196,7 +197,7 @@ function workspace() {
   const hidden=new Set(folders.filter(f=>f.archived||f.hidden).map(f=>f.id))
   const docs = db.prepare('SELECT docs.*,locations.folder,wordSources.doc IS NOT NULL AS hasWordSource FROM docs LEFT JOIN wordSources ON wordSources.doc=docs.id LEFT JOIN locations ON locations.doc=docs.id ORDER BY docs.rowid').all()
   const query = db.prepare('SELECT snapshot FROM versions WHERE doc=? ORDER BY num')
-  return {folders,resources:projects.resources(),docs:docs.map(doc=>{
+  return {folders,online:online.status(),resources:projects.resources(),docs:docs.map(doc=>{
     const project=projects.info(doc.id)
     const versions=query.all(doc.id).map(r=>JSON.parse(r.snapshot))
     // Older snapshots only stored line totals. Derive the new counts on read,
@@ -228,6 +229,7 @@ function readForAudit(id,num){
   return {doc,version,folder:['我的文档',...parts].join(' / ')}
 }
 const audits=auditStore(db,{read:readForAudit,modelJson})
+const online=onlineSync(db,{library,projects,create,projectBook,transaction,audits,append,saveBook})
 
 async function checkRevision({url,key,model,rule,checkSkills},context,signal){
   const checks=checkSkills??['document-check']
@@ -377,7 +379,7 @@ const server = createServer(async(req,res)=>{
           saveBook(book,{kind:'import',base:Number(req.headers['x-base']),summary:'导入整篇 DITA 新版本',request:name},randomUUID(),Date.now(),parts)
           return [book.id]
         }
-        const dest=library.folder(req.headers['x-parent'])
+        const dest=library.destination(req.headers['x-parent'])
         const append=dest.project?entries=>library.appendFiles(dest,entries):null
         const directories=[]
         const ids=projects.importZip(Buffer.concat(chunks),name,create,append,directories)
@@ -387,6 +389,10 @@ const server = createServer(async(req,res)=>{
       return send({...workspace(),ids})
     }
     const body=JSON.parse(Buffer.concat(chunks).toString())
+    if(req.url==='/api/online'){
+      const result=await online.run(body)
+      return send(body.action==='sync'?{...result,...workspace()}:result)
+    }
     if(req.url==='/api/audits'){
       const controller=new AbortController()
       res.on('close',()=>controller.abort())

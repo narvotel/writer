@@ -3,6 +3,8 @@ import {createRoot} from 'react-dom/client'
 import {BookOpen,Copy,FolderInput,Tag} from 'lucide-react'
 import {nextVersion} from './versions'
 import {Library,LibraryAction,fileTree} from './Library'
+import {LOCAL_ROOT,ONLINE_ROOT} from './libraryRoots'
+import {OnlineFolder} from './OnlineFolder'
 import {libraryDocuments} from './book'
 import {Skills} from './Skills'
 import {Audits} from './Audits'
@@ -37,7 +39,7 @@ const sources={
   restore:[RotateCcw,'恢复版本'],import:[FileUp,'导入文件'],new:[FilePlus2,'新建文档']
 }
 
-function Timeline({doc,version,choose,open,granularity}) {
+function Timeline({doc,version,choose,open,granularity,shared}) {
   return <aside className="timeline" id="revision-history" aria-label="修改历史">
     <header><History/><h2>修改历史</h2><small>{doc.versions.length}</small></header>
     <div className="history-list">
@@ -51,6 +53,7 @@ function Timeline({doc,version,choose,open,granularity}) {
             <button className="event-main" aria-current={active?'step':undefined} onClick={()=>active?open('detail'):choose(v.num)}>
               <div className="event-meta"><strong>{v.label}</strong>{latest&&<span>最新</span>}<time title={time(v.created,true)}>{time(v.created)}</time></div>
               <div className="event-title"><span className="event-source"><Symbol/>{source}</span>{v.summary}</div>
+              {v.sharedBy?<small className="ellipsis" title={v.sharedBy}>由 {v.sharedBy} 同步到共享空间</small>:shared&&<small>待同步 · 仅本机可见</small>}
               {published&&<small>来自 {doc.versions[v.num-2].label} · 相比 {doc.versions[v.releaseBase-1].label}</small>}
               {v.num===1?<small>{count(v.content)} 字</small>:<Stats s={v.stats} granularity={granularity}/>}
               {v.kind==='ai'&&(active||!!v.issues.length||v.checkState&&v.checkState!=='done')&&<Issues version={v} compact/>}
@@ -79,6 +82,8 @@ function SkillSwitch({label,description,icon:Icon,items,enabled,busy,toggle,conf
 
 function App() {
   const [folders,setFolders]=useState([]),[job,setJob]=useState(null)
+  const [revealItem,setRevealItem]=useState(null)
+  const [online,setOnline]=useState({})
   const [resources,setResources]=useState({})
   const [skillsByScope,setSkillsByScope]=useState(()=>JSON.parse(localStorage.getItem('draftline-skills')||'{}'))
   const [checksByScope,setChecksByScope]=useState(()=>JSON.parse(localStorage.getItem('draftline-checks')||'{}'))
@@ -134,12 +139,13 @@ function App() {
   }
   function sync(response) {
     const docs=libraryDocuments(response.docs,response.folders)
+    setOnline(response.online||{})
     setResources(response.resources)
     setFolders(response.folders)
     setData(docs)
     return docs
   }
-  function run(action,node,target){
+  function run(action,node=tree.byId.get(doc?.folder||LOCAL_ROOT),target){
     close()
     setJob({action,node,target})
   }
@@ -158,6 +164,11 @@ function App() {
     const docs=sync(response).filter(d=>!d.archived)
     const requested=response.ids?.[0]||body.items?.[0]?.id
     const target=response.docs.find(d=>d.id===requested)?.project||requested
+    if(path==='library'&&['move','copy','mkdir'].includes(body.action)){
+      setRevealItem({id:response.folder||target||body.id})
+    }else if(path==='create'||path==='project'&&!body.replace){
+      setRevealItem({id:target})
+    }
     const current=docs.find(d=>d.id===doc?.id)
     if(target||!current)select(docs.find(d=>d.id===target)||current||docs[0])
     else {
@@ -232,7 +243,7 @@ function App() {
   const busy=!!progress
   if(!data)return <div className="empty">{error?<><p>{error}</p><button className="outline" onClick={()=>location.reload()}>重新加载</button></>:<LoaderCircle className="spin"/>}</div>
   return <div className="app">
-    {library&&<Library tree={tree} active={doc?.id} open={open} select={d=>select(d)} toggle={()=>showLibrary(false)} config={config} run={run} hasSamples={available.some(d=>d.sample)}/>}
+    {library&&<Library tree={tree} active={doc?.id} revealItem={revealItem} online={online} open={open} select={d=>select(d)} toggle={()=>showLibrary(false)} config={config} run={run} hasSamples={available.some(d=>d.sample)}/>}
     {library&&<button aria-label="关闭文档库" className="cover left-cover" onClick={dismiss}/>}
     <div className="workspace">
       <header className="top">
@@ -276,17 +287,21 @@ function App() {
             </div>
           </div>:<div className="old-bar">正在查看 {version.label}<div className="spacer"/><button className="outline" onClick={()=>choose(doc.versions.length)}>回到最新版</button><button className="primary" onClick={()=>open('restore')}>恢复此版</button></div>}
         </main>
-        {timeline&&<Timeline doc={doc} version={version} choose={choose} open={open} granularity={granularity}/>}
+        {timeline&&<Timeline doc={doc} version={version} choose={choose} open={open} granularity={granularity} shared={currentNode?.rootId===ONLINE_ROOT}/>}
         {timeline&&<button aria-label="收起历史" className="cover right-cover" onClick={dismiss}/>}
       </div>:<div className="empty"><FolderOpen/><h2>文档库为空</h2>
-        <button className="primary" onClick={()=>open('new')}><FilePlus2/>新建文档</button>
-        <button className="outline" onClick={()=>open('import')}><FileUp/>导入文档</button>
+        <button className="primary" onClick={()=>run('new')}><FilePlus2/>新建文档</button>
+        <button className="outline" onClick={()=>run('import')}><FileUp/>导入文档</button>
         <button className="plain" onClick={()=>open('archives')}>查看归档箱</button>
       </div>}
     </div>
     {notice&&<div role="status" className="toast">{notice}</div>}
     {busy&&<div className="busy" role="status"><div><LoaderCircle className="spin"/>{progress}<button className="outline" onClick={()=>controller.current?.abort()}>停止</button></div></div>}
-    {job&&<LibraryAction {...common} tree={tree} job={job} version={job.node.doc?.id===doc?.id?version:job.node.doc?.versions.at(-1)}/>}
+    {job&&<LibraryAction {...common} online={online} tree={tree} job={job} version={job.node.doc?.id===doc?.id?version:job.node.doc?.versions.at(-1)}/>}
+    {modal==='online'&&<OnlineFolder {...{api,online,close}} refresh={response=>{
+      const updated=sync(response)
+      if(latest&&updated.find(d=>d.id===doc?.id)?.versions.length!==version?.num){setNum(0);setBase(0)}
+    }}/>}
     {modal==='more'&&<Modal title={doc.title} close={close}>
       <button className="option" onClick={()=>run('rename',currentNode)}><PenLine/>重命名</button>
       <button className="option" onClick={()=>run('move',currentNode)}><FolderInput/>移动到…</button>
@@ -301,8 +316,7 @@ function App() {
       <button className="primary" onClick={()=>save('hide-examples',{}).catch(e=>setError(e.message))}>移入归档箱</button>
       {error&&<p className="error">{error}</p>}
     </Modal>}
-    {modal==='manual'&&doc.book?<D.BookEditor {...common} doc={doc} assets={resources[doc.id]}/>:['manual','new'].includes(modal)&&<D.Write {...common} doc={doc} kind={modal}/>}
-    {modal==='import'&&<D.Import {...common}/>}
+    {modal==='manual'&&(doc.book?<D.BookEditor {...common} doc={doc} assets={resources[doc.id]}/>:<D.Write {...common} doc={doc} kind="manual"/>)}
     {modal==='archives'&&<D.Archives close={close} docs={data} folders={folders} unarchive={unarchive}/>}
     {modal==='restore'&&<D.Restore {...common} doc={doc} version={version} granularity={granularity}/>}
     {modal==='publish'&&<D.Publish {...common} doc={doc} granularity={granularity}/>}

@@ -50,10 +50,27 @@ export function auditStore(db,{read,modelJson}){
     ensure(row,'未找到检查报告。')
     return {id:row.id,created:row.created,state:row.state,...JSON.parse(row.config)}
   }
+  function sharedEntry(doc,id){
+    const row=db.prepare('SELECT payload FROM sharedReports WHERE doc=? AND report=?').get(doc,id)
+    ensure(row,'找不到共享检查结果。')
+    const r=JSON.parse(row.payload)
+    const {title,base,label,issues,review,error}=r
+    return {id:'shared/'+doc+'/'+id,sharedBy:r.sharedBy,shared:true,created:r.created,skills:r.skills,rule:r.rule,
+      state:error||r.crossError?'partial':'done',model:r.model,cross:r.cross,crossError:r.crossError,
+      docs:[{id:doc,doc:1,folder:'在线文件夹',title,base,label,issues,review,error}]}
+  }
   function list(){
-    return db.prepare("SELECT id,created,state,json_array_length(config,'$.docs') AS count,json_extract(config,'$.docs[0].title') AS title,json_extract(config,'$.parent') AS parent FROM audits ORDER BY created DESC").all()
+    const local=db.prepare("SELECT id,created,state,json_array_length(config,'$.docs') AS count,json_extract(config,'$.docs[0].title') AS title,json_extract(config,'$.parent') AS parent FROM audits ORDER BY created DESC").all()
+    const remote=db.prepare(`SELECT doc,report FROM sharedReports WHERE NOT EXISTS
+      (SELECT 1 FROM audits WHERE audits.id=sharedReports.report)`).all()
+    for(const {doc,report:id} of remote){
+      const r=sharedEntry(doc,id)
+      local.push({id:r.id,created:r.created,state:r.state,sharedBy:r.sharedBy,count:1,title:r.docs[0].title})
+    }
+    return local.sort((a,b)=>b.created-a.created)
   }
   function report(id){
+    if(id?.startsWith('shared/'))return sharedEntry(...id.split('/').slice(1))
     const job=get(id)
     const results=new Map(db.prepare('SELECT * FROM auditSteps WHERE audit=?').all(id).map(r=>[r.step,JSON.parse(r.result)]))
     const cross=results.get(0)
@@ -67,10 +84,31 @@ export function auditStore(db,{read,modelJson}){
     }
     return job
   }
+  // Split mixed checks by document. Never include a cross-document finding
+  // or a review of one if another document is outside this shared space.
+  function summaries(online){
+    const byDoc=new Map()
+    for(const row of db.prepare("SELECT id,config FROM audits WHERE state IN ('done','partial','stopped') ORDER BY id").iterate()){
+      const config=JSON.parse(row.config)
+      if(!config.docs.some(d=>online.has(d.id)))continue
+      const job=report(row.id)
+      const cross=job.cross&&job.docs.every(d=>online.has(d.id))
+      for(const d of job.docs){
+        if(!online.has(d.id))continue
+        if(!byDoc.has(d.id))byDoc.set(d.id,[])
+        const included=i=>!i.cross||cross
+        byDoc.get(d.id).push({id:job.id,created:job.created,title:d.title,base:d.base,label:d.label,
+          model:job.model,skills:job.skills,rule:job.rule,cross,crossError:cross?job.crossError:undefined,
+          error:d.error,issues:d.issues.filter(included),review:d.review.filter(included)})
+      }
+    }
+    return byDoc
+  }
   async function run(body,signal,progress){
     const {model,url,key}=body
     ensure(typeof model==='string'&&model.trim()&&model.length<=200&&typeof url==='string','请先配置模型。')
     const prior=body.parent?report(body.parent):null
+    ensure(!prior?.shared,'共享报告不包含技能正文，请选择本机技能发起新检查。')
     const skills=prior?.skills??resolveSkills(body.skills)
     ensure(skills.length,'请至少勾选一个检查技能。')
     const rule=prior?.rule??body.rule??''
@@ -127,5 +165,5 @@ export function auditStore(db,{read,modelJson}){
     }
     return id
   }
-  return {run,list,report}
+  return {run,list,report,summaries}
 }

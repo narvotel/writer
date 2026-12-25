@@ -35,7 +35,7 @@ export function projectStore(db){
     return Object.fromEntries(db.prepare('SELECT id FROM projects').all().map(({id})=>[id,files.all(id).map(f=>f.path)]))
   }
 
-  function importZip(bytes,name,create,appendFiles,directories) {
+  function importZip(bytes,name,create,appendFiles,directories,memberOrder) {
     const entries=unpack(bytes,directories)
     const documents=[]
     const referencedMaps=new Set()
@@ -62,7 +62,11 @@ export function projectStore(db){
     if(!documents.length&&!appendFiles) throw Error('项目中未找到 DITA 主题或地图。')
     if(!entries.length)throw Error('文件夹或压缩包为空。')
     const order=e=>e.map?(referencedMaps.has(e.path)?1:0):2
-    documents.sort((a,b)=>order(a)-order(b))
+    if(memberOrder){
+      const rank=new Map(memberOrder.map((path,i)=>[path,i]))
+      if(rank.size!==documents.length||documents.some(e=>!rank.has(e.path)))throw Error('项目文件与共享历史不匹配。')
+      documents.sort((a,b)=>rank.get(a.path)-rank.get(b.path))
+    }else documents.sort((a,b)=>order(a)-order(b))
     const ids=documents.length?create(documents.map(e=>e.item)):[]
     documents.forEach((entry,i)=>{entry.id=ids[i]})
     if(appendFiles){appendFiles(entries);return ids}

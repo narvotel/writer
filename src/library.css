@@ -14,6 +14,13 @@
 .tree-item>i{visibility:hidden;margin:0}
 .tree-item[aria-expanded=true] .branch{transform:rotate(90deg)}
 .tree-item[aria-expanded] svg:not(.branch){color:#8a6a29;fill:#ffdfa1;stroke-width:1.5}
+.tree-row[data-root] .tree-item{min-height:39px;font-weight:650}
+.tree-row[data-root] .tree-item svg:not(.branch){color:#425877;fill:none;stroke-width:1.9}
+.tree-row[data-root="root-online"]{margin-top:6px}
+.tree-row[data-root="root-online"] .tree-item svg:not(.branch){color:var(--blue)}
+.tree-row button.online-status{background:#e9edf4;border-radius:5px;padding:2px 6px;min-height:24px;font-size:11px;width:auto;flex:none;gap:4px;margin:0 4px}
+.tree-row .online-status:has(svg){color:var(--blue-deep);background:var(--blue-pale)}
+.tree-row .online-status svg{color:inherit;width:12px;height:12px}
 .tree-item>svg:not(.branch){width:16px;height:16px}
 .tree-row .tree-item small{flex:none;font-size:11px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .tree-row.selected .tree-version{font-weight:600;color:var(--blue-deep)}
@@ -37,6 +44,19 @@
 .asset-preview{display:block;margin:auto;max-width:100%;max-height:55vh}
 .archived-name{min-width:0;overflow-wrap:anywhere;flex:1}
 .archived-name small{font-size:11px;margin-top:3px}
+.online-space,.online-counts,.online-changes>div{display:flex;align-items:center;gap:12px}
+.online-space{padding:13px;border-radius:10px;background:var(--soft)}
+.online-space svg{width:25px;height:25px;color:var(--blue)}
+.online-space small,.online-changes small{margin-top:3px}
+.online-counts{font-size:13px;font-weight:600;flex-wrap:wrap;gap:8px}
+.online-counts svg:not(:first-child){margin-left:10px}
+.online-changes{max-height:39dvh;overflow:auto}
+.online-changes>div{padding:12px 6px;border-top:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+.online-changes>div>div{flex:1;min-width:145px}
+.online-changes b{color:#995014;min-width:74px}
+.online-changes b[data-action="pull"]{color:var(--green)}
+.online-changes b[data-action="push"]{color:var(--blue-deep)}
+.online-changes select{padding:7px;border:1px solid var(--line);background:white;border-radius:6px}
 @media (pointer:coarse){
   .tree-row .tree-item,.tree-row .tree-more,.item-menu button{min-height:42px}
   .tree-row .tree-more{width:32px}

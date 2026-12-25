@@ -146,7 +146,7 @@ export function Audits({api,tree,config,saveConfig,close,repair,docs,restore,gra
     <div className="spacer"/>
     {historyMode?<button className="outline" onClick={close}>关闭</button>:!config.ready?settingsButton:setup?
       <button className="primary" disabled={!selected.size||!selection.length} onClick={()=>run()}><ListChecks/>开始检查</button>:<>
-      <button className="outline" onClick={()=>setPanel('again')}><RotateCcw/>重新检查</button>
+      {!report.shared&&<button className="outline" onClick={()=>setPanel('again')}><RotateCcw/>重新检查</button>}
       <button className="primary" disabled={!count} onClick={()=>setPanel('fix')}><Sparkles/>AI 修复{count?'（'+count+'）':''}</button>
     </>}
   </>

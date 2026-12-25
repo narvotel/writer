@@ -92,7 +92,7 @@ export function BookEditor({doc,assets,close,save}){
   </Form>
 }
 
-export function Write({doc,kind,close,save,dest}) {
+export function Write({doc,kind,close,save,dest,picker}) {
   const isEdit=kind==='manual', rename=kind==='rename'
   const old=doc?.versions.at(-1)
   const [title,setTitle]=useState(kind==='new'?'':doc?.title)
@@ -119,7 +119,7 @@ export function Write({doc,kind,close,save,dest}) {
   }
   return <Form title={isEdit?'编辑正文 · '+doc.title:rename?'重命名文档':'新建文档'} close={close} action={apply}
     disabled={!title.trim()||(isEdit&&old.content===content)} submit={isEdit?'确认修改 · '+nextVersion(old).label:rename?'保存':'创建文档'} large={!rename}>
-    {dest&&<p>保存到 {dest.full}</p>}
+    {picker}
     {isEdit?<label>修改说明<input maxLength={300} placeholder="概括本次改动（可选）" value={summary} onChange={e=>setSummary(e.target.value)}/></label>:
       <label>文档名称<input maxLength={200} placeholder="输入文档名称" value={title} onChange={e=>setTitle(e.target.value)}/></label>}
     {kind==='new'&&<label>文档格式<select className="format-select" value={format} onChange={e=>switchFormat(e.target.value)}>
@@ -132,7 +132,7 @@ export function Write({doc,kind,close,save,dest}) {
   </Form>
 }
 
-export function Import({close,save,dest,replace}) {
+export function Import({close,save,dest,replace,picker}) {
   const browse=useRef(null),folder=useRef(null)
   const [files,set]=useState([])
   const [asProject,setProject]=useState(false)
@@ -174,7 +174,7 @@ export function Import({close,save,dest,replace}) {
     await save('create',{items,parent:dest?.id,folderName:directory?files[0].webkitRelativePath.split('/')[0]:undefined})
   }
   return <Form title={replace?'导入为新版本':'导入文件或文件夹'} submit={replace?'保存为新版本':project?'导入 DITA 文档':chosen.length?'导入 '+chosen.length+' 项':'导入'} close={close} action={apply} disabled={!chosen.length}>
-    {dest&&<p>导入到 {dest.full}</p>}
+    {picker}
     {replace&&<p>{replace.title} · {replace.versions.at(-1).label} → {nextVersion(replace.versions.at(-1)).label}。保留原有版本和文件位置。{replace.format==='docx'?'仅导入正文，排版继续使用最初的 Word 原件。':''}</p>}
     <input ref={browse} type="file" multiple={!replace} hidden accept={book?'.zip':replace?'.'+replace.format:'.txt,.md,.markdown,.docx,.dita,.dita2,.ditamap,.xml,.zip'} onChange={e=>pick(e.target.files)}/>
     <input ref={folder} type="file" multiple hidden webkitdirectory="" onChange={e=>pick(e.target.files)}/>
@@ -253,6 +253,7 @@ export function Details({docs,doc,version:v,close,choose,restore,granularity}) {
     footer={<>{v.num!==doc.versions.length&&<button className="outline" onClick={restore}><Undo2/>恢复此版本</button>}<button className="primary" onClick={close}>完成</button></>}>
     <h3>{v.summary}</h3>
     <small>{time(v.created,true)} · {v.model||'本地操作'} · {count(v.content)} 字</small>
+    {v.sharedBy&&<p>共享记录由 {v.sharedBy} 提交到在线空间。</p>}
     <label>当时的文档名称</label><p>{v.title}</p>
     {v.kind==='publish'&&<p>正式版 · 发布自 {doc.versions[v.num-2].label}，后续修改保存在新的小版本中。</p>}
     {v.request&&<><label>原始修改要求</label><p>{v.request}</p></>}

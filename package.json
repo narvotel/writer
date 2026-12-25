@@ -6,7 +6,8 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "build": "esbuild src/main.jsx src/layout/dita-frame.css src/layout/overlays.css --entry-names=[name] --bundle --minify --outdir=dist --target=es2022 && esbuild server.mjs --bundle --platform=node --format=esm --target=node22 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outfile=dist/server.mjs",
+    "build": "esbuild src/main.jsx src/layout/dita-frame.css src/layout/overlays.css --entry-names=[name] --bundle --minify --outdir=dist --target=es2022 && esbuild server.mjs space-server.mjs --bundle --platform=node --format=esm --target=node22 --banner:js=\"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);\" --outdir=dist --out-extension:.js=.mjs",
+    "start:space": "node dist/space-server.mjs",
     "start": "node dist/server.mjs"
   },
   "dependencies": {
