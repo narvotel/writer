@@ -474,10 +474,10 @@ const server = createServer(async(req,res)=>{
   }
 })
 server.on('error',e=>{
-  console.error(e.code==='EADDRINUSE'?'Port in use. Open '+origin+' if Draftline is already running.':e.message)
+  console.error(e.code==='EADDRINUSE'?'端口已占用。如枪手已在运行，请打开 '+origin:e.message)
   process.exitCode=1
 })
 server.listen(port,'127.0.0.1',()=>{
   if (stopKey) writeFileSync('data/service-'+port+'.json', JSON.stringify({pid:process.pid,key:stopKey}),{mode:0o600})
-  console.log(new Date().toISOString(), 'Draftline', origin, 'PID',process.pid)
+  console.log(new Date().toISOString(), '枪手', origin, 'PID',process.pid)
 })

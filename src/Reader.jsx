@@ -42,7 +42,9 @@ function WholeLines({row,split,highlight}){
   if(split||row.kind==='changed')return <>{line('old')}{line('new')}</>
   return line(row.kind==='removed'?'old':'new')
 }
+const showAutoMode=false
 const modes=[['read','正文',FileText],['auto','自动',Monitor],['inline','行内对比',FileDiff],['split','分栏对比',Columns2]]
+  .filter(([name])=>showAutoMode||name!=='auto')
 
 export function Reader({version,previous,versions,choose,changeBase,edit,restore,preview=false,doc,docs,assets,navigate,granularity,setGranularity}) {
   const xml=isDita(doc?.format)
@@ -67,6 +69,7 @@ export function Reader({version,previous,versions,choose,changeBase,edit,restore
   const theme=xml?settings.theme:null
   const diff=Boolean(previous)&&mode!=='read'
   const split=diff&&(mode==='split'||mode==='auto'&&wide)
+  const activeMode=!diff?'read':mode==='auto'&&!showAutoMode?(split?'split':'inline'):mode
   const byLine=diff&&granularity==='line'
   const layout=useLayout({doc,docs,assets,version,previous:diff?previous:null,source,navigate,theme,api:settings.api,revision:settings.revision,byLine,only,highlight,fold})
   const raw=source||!!layout.error
@@ -129,7 +132,7 @@ export function Reader({version,previous,versions,choose,changeBase,edit,restore
     <div className="tools">
       <div className="switch">
         {modes.map(([name,label,Symbol])=>
-          <button key={name} disabled={name!=='read'&&!previous} aria-pressed={mode===name}
+          <button key={name} disabled={name!=='read'&&!previous} aria-pressed={activeMode===name}
             title={!previous?'需要至少两个版本才能对比':name==='auto'?'自动对比 · 视图宽度达到 900 像素时分栏，否则行内显示':label} onClick={()=>setMode(name)}><Symbol/>{label}</button>)}
       </div>
       {diff && !preview && <div className="versions">
