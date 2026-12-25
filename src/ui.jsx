@@ -17,7 +17,7 @@ export function ChangeCounts({counts,onJump,active,unit='处'}){
 export function IconButton({label,children,...props}) {
   return <button type="button" aria-label={label} title={label} {...props} className={'icon '+(props.className||'')}>{children}</button>
 }
-export function Modal({title,close,children,large=false,footer,onSubmit,busy=false}) {
+export function Modal({title,close,children,large=false,footer,onSubmit,busy=false,onPaste}) {
   const ref=useRef(null)
   const Layout=onSubmit?'form':'div'
   useEffect(()=>{
@@ -26,7 +26,7 @@ export function Modal({title,close,children,large=false,footer,onSubmit,busy=fal
     if(onSubmit)dialog.querySelector('input:not([type=hidden]):enabled')?.focus()
     return ()=>dialog.close()
   },[])
-  return <dialog ref={ref} aria-label={title} className={large?'large':''}
+  return <dialog ref={ref} aria-label={title} className={large?'large':''} onPaste={onPaste}
     onCancel={e=>{e.preventDefault();close()}}>
     <Layout className="dialog-layout" onSubmit={onSubmit}>
       <header><h2>{title}</h2><IconButton label="关闭" disabled={busy} onClick={close}><X/></IconButton></header>

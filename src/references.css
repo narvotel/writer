@@ -1,0 +1,40 @@
+.input-row .ref-add{margin:-4px -4px 0 0;min-height:31px;padding:0 9px;flex:none;gap:5px;border:1px solid #dce4f6;color:var(--blue-deep);background:#f7f9ff;font-size:13px}
+.input-row .ref-add svg{margin:0;width:15px;height:15px;fill:none}
+.ref-add b{font-size:11px;color:white;background:var(--blue);padding:0 4px;border-radius:5px}
+.ref-chips{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:1px 0 9px}
+.ref-chips>span{display:flex;flex:none;max-width:min(220px,75%);border-radius:7px;background:var(--blue-pale);color:var(--blue-deep)}
+.ref-chips button{min-height:27px;min-width:0;font-size:12px;padding:0 3px 0 8px}
+.ref-chips button.icon{width:25px;padding:0}
+.ref-chips svg{height:14px;width:14px}
+.ref-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.ref-source,.ref-basket{min-width:0}
+.ref-source>*+*{margin-top:13px}
+.ref-source .switch button{flex:1;padding:0 6px}
+.ref-source .drop{min-height:145px;white-space:normal}
+.ref-source .drop strong{font-weight:550}
+.ref-source .drop small{margin:0}
+.ref-basket{background:var(--soft);border-radius:10px;padding:9px 14px 14px}
+.ref-basket>p{margin-top:6px}
+.ref-basket p.accent{color:var(--blue-deep)}
+.ref-list,.ref-docs{overflow:auto;max-height:min(39vh,360px);margin-top:10px}
+.ref-list>p,.ref-docs>p{text-align:center;padding:45px 0;color:var(--muted)}
+.ref-row{display:flex;align-items:center;gap:7px;min-height:38px}
+.ref-name{min-width:0;flex:1;text-align:left;font-size:13px}
+.ref-row .select{font-size:13px;color:var(--sub)}
+.ref-row button.ref-name{padding:0 4px;justify-content:flex-start}
+.ref-name small{margin:0 0 0 auto}
+.ref-name svg{color:var(--blue)}
+.ref-name[aria-expanded=true]{color:var(--blue-deep)}
+.ref-docs .ref-row{padding-block:7px;border-bottom:1px solid var(--line)}
+.ref-list>div{background:white;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;padding:2px 5px}
+.ref-list>div>small{padding:0 4px 6px}
+.ref-list pre{border-top:1px solid var(--line);font-family:inherit;font-size:13px;line-height:1.8;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;padding:8px 5px;user-select:text}
+.ref-list img{max-width:100%;height:auto}
+@media(max-width:740px){
+  .ref-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+  .ref-source .drop{min-height:98px;padding-block:10px}
+  .ref-source .switch svg{display:none}
+  .ref-docs,.ref-list{max-height:28vh}
+  .ref-list>p{padding:14px 0}
+  .input-row .ref-add{padding:0 5px;font-size:12px}
+}

@@ -46,7 +46,7 @@ export function Settings({close,config,save}) {
     save(next)
   }
   return <Form title="模型设置" submit="保存设置" action={apply} close={close}>
-      <p>支持兼容 OpenAI Chat Completions 的服务。修改时发送标题、可编辑内容、修改要求和启用的修改技能。勾选异常检查后，另发一次请求，包含原文、修改后的正文、修改要求、检查技能和补充要求。请使用可信的服务。</p>
+      <p>支持兼容 OpenAI Chat Completions 的服务。修改时发送标题、可编辑内容、修改要求和启用的修改技能。勾选异常检查后，另发一次请求，包含原文、修改后的正文、修改要求、检查技能和补充要求。两次请求都会附上本轮参考资料的名称、文字和单独添加的图片。请使用可信的服务。</p>
       <p>全局检查会逐篇发送所选文档的标题、版本、正文和检查规则。启用跨文档核对时会再合并发送一次，复查会附带上次的问题。</p>
       <label>接口地址（Base URL）<input type="url" maxLength={2048} placeholder="https://api.openai.com/v1" {...field('url')}
         onChange={e=>set({...form,url:e.target.value,key:''})}/></label>
@@ -222,7 +222,7 @@ export function Scope({docs,selected,close,apply,project}) {
   const flip=id=>set(ids.includes(id)?ids.filter(x=>x!==id):[...ids,id])
   return <Form title="选择要修改的文档" submit={'确定（'+ids.length+'）'} disabled={!ids.length} action={()=>apply(ids)} close={close}
     extra={<button className="plain" onClick={()=>set(ids.length===docs.length?[]:docs.map(d=>d.id))}>{ids.length===docs.length?'取消全选':'全选'}</button>}>
-    <p>同一条要求会逐篇发送给模型，各文档独立修改。保存前可逐篇对比和勾选。</p>
+    <p>修改要求和本轮参考资料会逐篇发送给模型。只修改这里选中的文档，每篇独立生成新版本。</p>
     {docs.map(d=><label className="option" key={d.id}><input type="checkbox" checked={ids.includes(d.id)} onChange={()=>flip(d.id)}/>{d.title}<span className="spacer"/><small>{d.versions.at(-1).label}</small></label>)}
   </Form>
 }

@@ -8,6 +8,7 @@ import {OnlineFolder} from './OnlineFolder'
 import {libraryDocuments} from './book'
 import {Skills} from './Skills'
 import {Audits} from './Audits'
+import {References,ReferenceButton,ReferenceChips,fileEvents} from './References.jsx'
 import {Archive,ArrowRight,CheckCheck,ChevronDown,ChevronRight,ChevronsLeft,Download,Ellipsis,FileText,Files,Folder,History,LoaderCircle,PanelLeft,PanelRightClose,PenLine,Plus,RotateCcw,Search,Settings2,ShieldCheck,Sparkles,Upload,Square,FolderOpen,FilePlus2,FileUp} from 'lucide-react'
 import {IconButton,Stats,Issues,time,Modal} from './ui'
 import {count,defaultRule} from './compare'
@@ -16,6 +17,7 @@ import {Templates} from './layout/Templates'
 import * as D from './Dialogs'
 import './style.css'
 import './layout/layout.css'
+import './references.css'
 
 async function api(path,body,signal,onChecking) {
   let response
@@ -93,11 +95,13 @@ function App() {
   const [granularity,setGranularity]=useState('line')
   const [modal,open]=useState(''),[config,setConfig]=useState(loadConfig)
   const [targets,setTargets]=useState([]),[prompt,setPrompt]=useState('')
+  const [references,setReferences]=useState([]),[picker,setPicker]=useState(null)
   const [progress,setProgress]=useState(''),[results,setResults]=useState([])
   const [error,setError]=useState(''),[notice,setNotice]=useState('')
   const [library,showLibrary]=useState(()=>innerWidth>=1000), [timeline,showTimeline]=useState(()=>innerWidth>=820)
   const controller=useRef(null),timer=useRef(null)
-  const close=()=>{open('');setError('');setJob(null)}
+  const close=()=>{open('');setError('');setJob(null);setPicker(null)}
+  const editReferences=(focus,files)=>{setPicker({focus,files});open('references')}
   const notify=msg=>{clearTimeout(timer.current);setNotice(msg);timer.current=setTimeout(()=>setNotice(''),3200)}
   const available=React.useMemo(()=>data?.filter(d=>!d.archived)||[],[data])
   const tree=React.useMemo(()=>fileTree(folders,available),[folders,available])
@@ -129,7 +133,7 @@ function App() {
   const select=React.useCallback((d,n=0)=>{
     setId(d?.id)
     localStorage.setItem('last-doc',d?.id||'')
-    setNum(n);setBase(0);setTargets([]);setPrompt('')
+    setNum(n);setBase(0);setTargets([]);setPrompt('');setReferences([])
     dismiss();close()
   },[])
   function choose(n,keepBase=false) {
@@ -215,17 +219,19 @@ function App() {
     if(latest&&reviewed.some(r=>r.item&&r.doc.id===doc?.id)){setNum(0);setBase(0)}
     return reviewed
   }
+  const canRevise=!!selected.length&&(!!prompt.trim()||!!references.length)
   async function revise(){
-    if(progress||!prompt.trim()||!selected.length)return
+    if(progress||!canRevise)return
     if(!config.ready) {open('settings');return}
     const ctrl=controller.current=new AbortController()
     try {
-      const options={skillsEnabled,checkEnabled,skills:skillsEnabled?skills:[],
+      const options={references:references.map(({name,text,image})=>({name,text,image})),
+        skillsEnabled,checkEnabled,skills:skillsEnabled?skills:[],
         checkSkills:checkEnabled?checkSkills:[],rule:checkEnabled?rule:''}
       const reviewed=await executeEdits(selected.map(doc=>({doc,request:prompt.trim(),options})),ctrl,setProgress)
       if(reviewed.some(r=>r.item)){
         setNum(0);setBase(0)
-        if(!reviewed.some(r=>r.error)&&!ctrl.signal.aborted)setPrompt('')
+        if(!reviewed.some(r=>r.error)&&!ctrl.signal.aborted){setPrompt('');setReferences([])}
       }
       if(ctrl.signal.aborted)notify('已停止，已完成的修改保留在历史中')
       setResults(reviewed);open('review')
@@ -269,10 +275,13 @@ function App() {
           <Reader key={doc.id+'-'+!!previous} doc={doc} docs={data} assets={resources[doc.project]} navigate={select} previous={previous} version={version} versions={doc.versions} granularity={granularity} setGranularity={setGranularity}
             changeBase={setBase} choose={choose} edit={()=>open('manual')} restore={!latest?()=>open('restore'):null}/>
           {latest?<div className="compose-area">
-            <div className="compose">
+            <div className="compose" {...fileEvents(files=>{if(!busy)editReferences(null,files)})}>
+              <ReferenceChips items={references} disabled={busy} edit={editReferences} remove={i=>setReferences(references.filter((_,n)=>i!==n))}/>
               <div className="input-row"><Sparkles/><textarea rows={2} disabled={busy} aria-label="AI 修改要求" maxLength={20000} value={prompt}
-                placeholder="描述修改要求，每轮 AI 修改自动生成一个小版本…" onChange={e=>setPrompt(e.target.value)}
-                onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();revise()}}}/></div>
+                placeholder={references.length?'留空时 AI 会根据参考资料核对并修改，也可补充要求…':'描述修改要求，每轮 AI 修改自动生成一个小版本…'} onChange={e=>setPrompt(e.target.value)}
+                onKeyDown={e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.nativeEvent.isComposing){e.preventDefault();revise()}}}/>
+                <ReferenceButton items={references} edit={()=>editReferences()} disabled={busy}/>
+              </div>
               <div className="compose-actions">
                 <button className="plain" disabled={busy} onClick={()=>open('scope')}><Files/>{selected.length===1&&selected[0].id===doc.id?'当前文档':'已选 '+selected.length+' 篇'}<ChevronDown/></button>
                 <i/>
@@ -282,7 +291,7 @@ function App() {
                   items={checkSkills} enabled={checkEnabled} busy={busy} toggle={v=>toggleSkill('checkEnabled',v)} configure={()=>open('rule')}/>
                 <div className="spacer"/>
                 {busy?<button className="primary" onClick={()=>controller.current?.abort()} title="停止修改"><Square/>{progress}</button>:
-                <button className="primary send" disabled={config.ready&&!prompt.trim()} title="Ctrl + Enter" onClick={()=>config.ready?revise():open('settings')}>AI 修改<ArrowRight/></button>}
+                <button className="primary send" disabled={config.ready&&!canRevise} title="Ctrl + Enter" onClick={()=>config.ready?revise():open('settings')}>AI 修改<ArrowRight/></button>}
               </div>
             </div>
           </div>:<div className="old-bar">正在查看 {version.label}<div className="spacer"/><button className="outline" onClick={()=>choose(doc.versions.length)}>回到最新版</button><button className="primary" onClick={()=>open('restore')}>恢复此版</button></div>}
@@ -321,6 +330,7 @@ function App() {
     {modal==='restore'&&<D.Restore {...common} doc={doc} version={version} granularity={granularity}/>}
     {modal==='publish'&&<D.Publish {...common} doc={doc} granularity={granularity}/>}
     {modal==='export'&&<D.Export close={close} doc={doc} version={version}/>}
+    {modal==='references'&&<References {...{tree,selected,close,...picker}} initial={references} apply={items=>{setReferences(items);close()}}/>}
     {modal==='scope'&&<D.Scope close={close} docs={available} project={doc.project} selected={selected.map(d=>d.id)} apply={ids=>{setTargets(ids);close()}}/>}
     {modal==='detail'&&<D.Details close={close} doc={doc} version={version} docs={data} choose={select} restore={()=>open('restore')} granularity={granularity}/>}
     {modal==='review'&&<D.Review results={results} granularity={granularity} setGranularity={setGranularity}
