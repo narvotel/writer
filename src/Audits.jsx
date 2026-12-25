@@ -2,7 +2,7 @@ import React,{useEffect,useState,useRef} from 'react'
 import {BookOpen,ChevronDown,ChevronRight,FileText,Folder,History,Settings2,ListChecks,RotateCcw,Sparkles,LoaderCircle,ArrowLeft} from 'lucide-react'
 import {Modal,IconButton} from './ui'
 import {Settings,Review} from './Dialogs'
-import {Skills,displayName} from './Skills'
+import {Skills,SkillSearch,filterSkills,displayName} from './Skills'
 import {AuditHistory,AuditReport,AuditBasis,buildRepairs} from './AuditReport'
 import './audits.css'
 
@@ -57,6 +57,8 @@ async function streamAudit(request,signal,update){
 export function Audits({api,tree,config,saveConfig,close,repair,docs,restore,granularity,setGranularity}){
   const [page,setPage]=useState('setup'),[panel,setPanel]=useState('')
   const [catalog,setCatalog]=useState([]),[selection,setSelection]=useState([])
+  const [skillQuery,setSkillQuery]=useState('')
+  const filteredSkills=filterSkills(catalog,skillQuery)
   const [selected,setSelected]=useState(new Set()),[query,setQuery]=useState('')
   const [rule,setRule]=useState(''),[cross,setCross]=useState(false)
   const [report,setReport]=useState(null),[history,setHistory]=useState([])
@@ -170,16 +172,17 @@ export function Audits({api,tree,config,saveConfig,close,repair,docs,restore,gra
           </div>
           <div className="audit-options">
             <div className="audit-heading"><h3>检查技能</h3><button className="plain" onClick={()=>setPanel('skills')}><Settings2/>添加与管理</button></div>
-            <small>至少选择一个技能。仅用于本次检查。</small>
+            <SkillSearch value={skillQuery} onChange={setSkillQuery} label="搜索检查技能"/>
+            <small>{selection.length?'已选 '+selection.length+' 个技能':'至少选择一个技能'}，仅用于本次检查。</small>
             <div className="audit-catalog">
-              {catalog.map(s=>{
+              {filteredSkills.map(s=>{
                 const checked=selection.some(c=>c.name===s.name)
                 return <label className="audit-option" key={s.name}>
                   <input type="checkbox" checked={checked} onChange={()=>setSelection(checked?selection.filter(c=>c.name!==s.name):[...selection,pin(s)])}/>
                   <span>{displayName(s.name)}<small>{s.description}</small></span>
                 </label>
               })}
-              {!catalog.length&&<p>可在「添加与管理」中导入或新建检查技能。</p>}
+              {!filteredSkills.length&&<p role="status">{catalog.length?'没有匹配的技能。':'可在「添加与管理」中导入或新建检查技能。'}</p>}
             </div>
             <details><summary>补充检查要求（可选）</summary>
               <textarea rows={3} aria-label="补充检查要求" maxLength={10000} value={rule} onChange={e=>setRule(e.target.value)}

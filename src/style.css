@@ -185,6 +185,11 @@ del{color:#a6384a;background:#ffdde2;text-decoration-thickness:1px}
 .skill-switch[data-enabled=true] b{background:var(--blue-pale)}
 .event .check-status{display:block;margin-top:8px}
 dialog:has(.skill-actions){width:min(590px,94vw)}
+.skill-search{position:relative;background:white}
+.dialog-body>.skill-search{position:sticky;top:0;z-index:1;box-shadow:0 0 0 6px white}
+.skill-search>svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.dialog-body .skill-search input[type=search]{padding-left:37px}
+.audit-options .skill-search{margin-bottom:8px}
 .skill-actions,.skill-heading,.dialog-body .skill-entry label:not(.select){display:flex;align-items:center;gap:9px}
 .skill-actions,.skill-heading{flex-wrap:wrap}
 .skill-actions button{font-size:13px}

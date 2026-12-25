@@ -1,5 +1,5 @@
 import React,{useState,useRef,useEffect} from 'react'
-import {RefreshCcw,Upload,LoaderCircle,FolderOpen,Plus,Download} from 'lucide-react'
+import {RefreshCcw,Upload,LoaderCircle,FolderOpen,Plus,Download,Search} from 'lucide-react'
 import {Modal,IconButton} from './ui'
 import {base64} from './layout/word'
 
@@ -7,17 +7,42 @@ const labels={'document-check':'通用文档检查','dita-check':'DITA 检查','
 export const displayName=name=>Object.hasOwn(labels,name)?labels[name]:name
 const flip=(array,item)=>array.includes(item)?array.filter(v=>v!==item):[...array,item]
 
+export function filterSkills(items,query){
+  const terms=query.trim().toLowerCase().split(/\s+/)
+  if(!terms[0])return items
+  return items.filter(s=>{
+    const text=[s.name,displayName(s.name),s.description].join(' ').toLowerCase()
+    return terms.every(term=>text.includes(term))
+  })
+}
+
+export function SkillSearch({value,onChange,label='搜索技能名称或用途'}){
+  return <div className="skill-search">
+    <Search aria-hidden="true"/>
+    <input type="search" aria-label={label} placeholder="搜索技能名称或用途" value={value}
+      onChange={e=>onChange(e.target.value)}/>
+  </div>
+}
+
+function HistoryList({items,title}){
+  const [search,setSearch]=useState('')
+  const filtered=filterSkills(items,search)
+  return <div className="skill-history">
+    <b>{title}</b>
+    <SkillSearch value={search} onChange={setSearch} label={'搜索'+title}/>
+    {!filtered.length&&<p role="status">没有匹配的技能。</p>}
+    {filtered.map(skill=><details key={skill.name}>
+      <summary>{displayName(skill.name)} · {skill.revision.slice(0,8)}</summary>
+      {skill.instructions?<><p>{skill.description}</p><pre>{skill.instructions}</pre></>:<p>共享记录仅包含技能名称和版本标识。</p>}
+    </details>)}
+  </div>
+}
+
 export function SkillHistory({skills,checks,rule,enabled}){
   return <>
     {enabled===false&&<small>本轮未启用修改技能</small>}
-    {[[skills,'修改技能'],[checks,'异常检查技能']].map(([items,title])=>items?.length?
-      <div key={title} className="skill-history"><b>{title}</b>{items.map(skill=>
-        <details key={skill.name}>
-          <summary>{displayName(skill.name)} · {skill.revision.slice(0,8)}</summary>
-          <p>{skill.description}</p>
-          <pre>{skill.instructions}</pre>
-        </details>
-      )}</div>:null)}
+    {!!skills?.length&&<HistoryList items={skills} title="修改技能"/>}
+    {!!checks?.length&&<HistoryList items={checks} title="异常检查技能"/>}
     {rule&&<details><summary>{checks?.length?'补充检查要求':'当时使用的异常检查提示词'}</summary><p>{rule}</p></details>}
   </>
 }
@@ -132,7 +157,7 @@ export function Skills({api,selection,scope,onApply,close,checking=false,rule=''
     })
   }
   const tooMuch=length>64000||chosen.length>20
-  const filtered=catalog.filter(s=>(s.name+displayName(s.name)+s.description).toLowerCase().includes(search.trim().toLowerCase()))
+  const filtered=filterSkills(catalog,search)
   const ready=!loading&&!creating&&!tooMuch&&!missing.length&&(!checking||selected.length)
   return <Modal title={checking?'异常检查技能':'文档修改技能'} close={close} footer={<>
     <button className="plain" disabled={loading||creating} onClick={()=>setChosen(checking?['document-check']:[])}>{checking?'选用通用检查':'清空选择'}</button>
@@ -161,7 +186,7 @@ export function Skills({api,selection,scope,onApply,close,checking=false,rule=''
         <textarea rows={3} aria-label="补充检查要求" maxLength={10000} value={supplement} onChange={e=>setSupplement(e.target.value)} placeholder="例如，特别核对表格中的参数单位。"/>
       </details>}
       {!loading&&missing.map(name=><button key={name} className="outline" onClick={()=>setChosen(flip(chosen,name))}>{name} 不可用 · 移除选择</button>)}
-      {catalog.length>5&&<input type="search" placeholder="搜索技能名称或用途" value={search} onChange={e=>setSearch(e.target.value)}/>}
+      <SkillSearch value={search} onChange={setSearch}/>
       <small className={tooMuch?'error':''}>已选 {chosen.length} / 20 个，合计 {length} / 64000 字符</small>
       {!loading&&!filtered.length&&<p>{catalog.length?'没有匹配的技能。':'请导入或新建技能。'}</p>}
       {filtered.map(s=><SkillEntry key={s.name} skill={s} active={chosen.includes(s.name)} prior={selection.find(v=>v.name===s.name)}
