@@ -9,7 +9,7 @@ import './audits.css'
 function ScopeRow({node,selected,change,query}){
   const [fold,setFold]=useState(false)
   const folder=!!node.children
-  const rows=folder?node.children.slice().sort((a,b)=>Number(!!b.children)-Number(!!a.children)||a.name.localeCompare(b.name,'zh-CN',{numeric:true})):[]
+  const rows=!node.id?node.children:folder?node.children.slice().sort((a,b)=>Number(!!b.children)-Number(!!a.children)||a.name.localeCompare(b.name,'zh-CN',{numeric:true})):[]
   const ids=leafIds(node)
   const count=ids.filter(id=>selected.has(id)).length
   const root=!node.id
@@ -18,13 +18,13 @@ function ScopeRow({node,selected,change,query}){
   const Branch=open?ChevronDown:ChevronRight
   if(!root&&query&&!matches(node,query))return null
   return <>
-    <div className="audit-row" style={{paddingLeft:Math.min(8,node.depth+1)*15}}>
-      {folder&&!root?<IconButton label={(open?'折叠':'展开')+node.name} disabled={!!query} aria-expanded={open} onClick={()=>setFold(!fold)}><Branch/></IconButton>:!root&&<i/>}
+    <div className="audit-row" style={{'--indent':Math.min(8,node.depth+1)*15+'px'}}>
+      {folder&&!root&&<IconButton label={(open?'折叠':'展开')+node.name} disabled={!!query} aria-expanded={open} onClick={()=>setFold(!fold)}><Branch/></IconButton>}
       <label className="audit-option" title={node.full}>
         <input type="checkbox" ref={el=>{if(el)el.indeterminate=count>0&&count<ids.length}}
           checked={!!count&&count===ids.length} disabled={!ids.length} onChange={e=>change(ids,e.target.checked)}/>
         {!root&&<Icon/>}<span className="ellipsis">{root?(query?'全选整个文档库':'全选'):node.name}</span>
-        <div className="spacer"/><small>{folder?count+' / '+ids.length:node.doc.versions.at(-1).label}</small>
+        <small>{folder?count+' / '+ids.length:node.doc.versions.at(-1).label}</small>
       </label>
     </div>
     {open&&rows.map(n=><ScopeRow key={n.id} node={n} {...{selected,change,query}}/>)}

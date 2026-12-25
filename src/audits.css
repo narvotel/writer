@@ -1,7 +1,7 @@
 dialog.large:has(.audit-body){width:min(990px,95vw)}
 dialog:has(.audit-body) footer{flex-wrap:wrap}
 .audit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px;height:clamp(320px,60dvh,600px)}
-.audit-heading,.audit-strip,.audit-row,.audit-body label.audit-option{display:flex;align-items:center;gap:9px}
+.audit-heading,.audit-strip,.audit-body label.audit-option{display:flex;align-items:center;gap:9px}
 .audit-heading{min-height:36px;justify-content:space-between}
 .audit-heading h3{font-size:15px}
 .audit-heading button,.audit-options>button,.audit-issue button{color:var(--blue-deep);padding:0 4px}
@@ -9,14 +9,16 @@ dialog:has(.audit-body) footer{flex-wrap:wrap}
 .audit-scope{display:flex;flex-direction:column}
 .audit-scope>small{margin-top:7px}
 .audit-tree{overflow:auto;margin-top:12px;padding:0 4px 8px}
-.audit-tree .audit-row:first-child{border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:5px}
-.audit-row{gap:0;border-radius:6px;padding-right:7px}
+.audit-tree .audit-row:first-child{grid-template-columns:0 minmax(0,1fr);border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:5px}
+.audit-row{display:grid;grid-template-columns:24px minmax(0,1fr);align-items:center;border-radius:6px;padding:0 7px 0 clamp(0px,var(--indent),100% - 185px)}
+.audit-row .audit-option{grid-column:2}
+.audit-row .ellipsis{flex:1}
 .audit-row:hover,.audit-catalog label:hover{background:var(--soft)}
-.audit-row button.icon,.audit-row i{width:24px;flex:none}
+.audit-row button.icon{width:24px}
 .audit-row svg{width:16px;color:var(--muted)}
 .audit-row button svg{width:14px}
 .audit-row small,.audit-option>b,.audit-issue label small{flex:none}
-.audit-body label.audit-option{cursor:pointer;flex:1;min-width:0;min-height:36px;font-weight:500}
+.audit-body label.audit-option{cursor:pointer;flex:1;min-width:0;min-height:36px;font-size:13px;font-weight:500}
 .audit-option input{margin:0;cursor:pointer}
 .audit-option:has(:disabled){cursor:default;color:var(--muted)}
 .audit-options,.audit-findings{overflow:auto;padding:0 8px 0 24px;border-left:1px solid var(--line)}

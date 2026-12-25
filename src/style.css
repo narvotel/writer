@@ -89,7 +89,7 @@ main{background:var(--soft);padding:0 var(--pad);container-type:inline-size}
 .select select{position:absolute;inset:0;opacity:0;width:100%}
 .steps span{min-width:50px;text-align:center;font-size:12px}
 .steps .icon[aria-pressed=true]{color:var(--blue);background:#e3ebff}
-i{display:block;height:14px;width:1px;background:#d9e0ea;margin:0 5px}
+.steps>i,.compose-actions>i{display:block;height:14px;width:1px;background:#d9e0ea;margin:0 5px}
 .paper{background:#fff;overflow:auto;flex:1;min-height:0;border:1px solid #e0e6ef;border-radius:12px;box-shadow:0 2px 3px #192d4904;position:relative;scroll-padding-top:45px}
 .diff-info{gap:14px;justify-content:flex-end;padding:18px var(--gutter) 0;font-size:12px;line-height:22px}
 .diff-info span{border-radius:4px;padding:0 7px}
@@ -269,7 +269,7 @@ dialog footer{border-top:1px solid var(--line);border-bottom:0;justify-content:f
 .dialog-body .issues p{color:inherit}
 .dialog-body small{display:block}
 .dialog-body .error{color:var(--red);padding:12px;background:#fff2f4;border-radius:8px}
-.dialog-body label:not(.select){display:block;font-size:13px;font-weight:550}
+.dialog-body label:not(.select,.audit-option){display:block;font-size:13px;font-weight:550}
 .dialog-body :is(input:not([type=checkbox],[type=file]),textarea){display:block;margin-top:7px;width:100%;border-radius:8px;padding:10px 12px;background:#fff;color:var(--ink);border:1px solid #cfd7e4;font-weight:400;resize:vertical;font-size:14px;line-height:1.65}
 .edit-area{min-height:45vh}
 .dialog-body .option,.dialog-body label.option{display:flex;align-items:center;width:100%;justify-content:flex-start;padding:10px 12px;gap:10px;background:#f5f7fb;white-space:normal;text-align:left;border-radius:8px;margin-top:9px;cursor:pointer;font-weight:400}
